@@ -8,6 +8,8 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Plus, Trash2, Check, Clock } from 'lucide-react-native';
@@ -94,160 +96,173 @@ export default function AddRoutineScreen() {
   };
 
   return (
-   <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header */}
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity onPress={handleGoBack} style={styles.backBtn}>
           <ArrowLeft size={20} color="#FFFFFF" />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>Tambah Rutinitas</Text>
         <View style={{ width: 28 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Bagian 1: Info Utama Rutinitas */}
-        <View style={styles.card}>
-          <Text style={styles.label}>Judul Besar Rutinitas</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Contoh: Persiapan Perlengkapan Kuliah"
-            placeholderTextColor={Colors.textMuted}
-            value={title}
-            onChangeText={setTitle}
-          />
-
-          {/* Quick Chips */}
-          <View style={styles.chipWrap}>
-            {QUICK_TITLES.map((chip) => (
-              <TouchableOpacity
-                key={chip}
-                style={styles.chip}
-                onPress={() => setTitle(chip)}
-              >
-                <Text style={styles.chipText}>{chip}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <Text style={[styles.label, { marginTop: 14 }]}>Rentang Waktu</Text>
-          <View style={styles.timeInputWrap}>
-            <Clock size={16} color={Colors.goldAccent} />
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
+      >
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Bagian 1: Info Utama Rutinitas */}
+          <View style={styles.card}>
+            <Text style={styles.label}>Judul Besar Rutinitas</Text>
             <TextInput
+              style={styles.input}
+              placeholder="Contoh: Persiapan Perlengkapan Kuliah"
+              placeholderTextColor={Colors.textMuted}
+              value={title}
+              onChangeText={setTitle}
+            />
+
+            {/* Quick Chips */}
+            <View style={styles.chipWrap}>
+              {QUICK_TITLES.map((chip) => (
+                <TouchableOpacity
+                  key={chip}
+                  style={styles.chip}
+                  onPress={() => setTitle(chip)}
+                >
+                  <Text style={styles.chipText}>{chip}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={[styles.label, { marginTop: 14 }]}>Rentang Waktu</Text>
+            <View style={styles.timeInputWrap}>
+              <Clock size={16} color={Colors.goldAccent} />
+              <TextInput
                 style={styles.timeInput}
                 placeholder="Contoh: 06.30 - 07.00"
                 placeholderTextColor={Colors.textMuted}
                 value={timeRange}
                 onChangeText={setTimeRange}
-            />
-          </View>
+              />
+            </View>
 
-          <View style={styles.chipWrap}>
-            {TIME_SLOTS.map((slot) => (
-              <TouchableOpacity
-                key={slot}
-                style={[
-                  styles.slotPill,
-                  timeRange === slot && styles.slotPillActive,
-                ]}
-                onPress={() => setTimeRange(slot)}
-              >
-                <Text
+            <View style={styles.chipWrap}>
+              {TIME_SLOTS.map((slot) => (
+                <TouchableOpacity
+                  key={slot}
                   style={[
-                    styles.slotText,
-                    timeRange === slot && styles.slotTextActive,
+                    styles.slotPill,
+                    timeRange === slot && styles.slotPillActive,
                   ]}
+                  onPress={() => setTimeRange(slot)}
                 >
-                  {slot}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+                  <Text
+                    style={[
+                      styles.slotText,
+                      timeRange === slot && styles.slotTextActive,
+                    ]}
+                  >
+                    {slot}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
-          <Text style={[styles.label, { marginTop: 14 }]}>Prioritas</Text>
-          <View style={styles.priorityRow}>
-            {(['Wajib', 'Opsional'] as const).map((p) => (
-              <TouchableOpacity
-                key={p}
-                style={[
-                  styles.priorityPill,
-                  priority === p && styles.priorityPillActive,
-                ]}
-                onPress={() => setPriority(p)}
-              >
-                {priority === p && <Check size={14} color={Colors.sageDark} />}
-                <Text
+            <Text style={[styles.label, { marginTop: 14 }]}>Prioritas</Text>
+            <View style={styles.priorityRow}>
+              {(['Wajib', 'Opsional'] as const).map((p) => (
+                <TouchableOpacity
+                  key={p}
                   style={[
-                    styles.priorityText,
-                    priority === p && styles.priorityTextActive,
+                    styles.priorityPill,
+                    priority === p && styles.priorityPillActive,
                   ]}
+                  onPress={() => setPriority(p)}
                 >
-                  {p}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {/* Bagian 2: Daftar Checklist Dinamis */}
-        <View style={styles.card}>
-          <Text style={styles.label}>Daftar Checklist</Text>
-          <View style={styles.addItemRow}>
-            <TextInput
-              style={[styles.input, { flex: 1 }]}
-              placeholder="Tulis item baru..."
-              placeholderTextColor={Colors.textMuted}
-              value={newItemText}
-              onChangeText={setNewItemText}
-              onSubmitEditing={handleAddChecklistItem}
-            />
-            <TouchableOpacity
-              style={styles.addItemBtn}
-              onPress={handleAddChecklistItem}
-            >
-              <Plus size={16} color={Colors.sageDark} />
-              <Text style={styles.addItemBtnText}>Tambah</Text>
-            </TouchableOpacity>
+                  {priority === p && <Check size={14} color={Colors.sageDark} />}
+                  <Text
+                    style={[
+                      styles.priorityText,
+                      priority === p && styles.priorityTextActive,
+                    ]}
+                  >
+                    {p}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
 
-          {items.map((item, idx) => (
-            <View key={item.id} style={styles.addedRow}>
-              <Text style={styles.addedNumber}>{idx + 1}.</Text>
-              <Text style={styles.addedText}>{item.text}</Text>
+          {/* Bagian 2: Daftar Checklist Dinamis */}
+          <View style={styles.card}>
+            <Text style={styles.label}>Daftar Checklist</Text>
+            <View style={styles.addItemRow}>
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder="Tulis item baru..."
+                placeholderTextColor={Colors.textMuted}
+                value={newItemText}
+                onChangeText={setNewItemText}
+                onSubmitEditing={handleAddChecklistItem}
+              />
               <TouchableOpacity
-                onPress={() => handleRemoveChecklistItem(item.id)}>
-                <Trash2 size={17} color={Colors.danger} />
+                style={styles.addItemBtn}
+                onPress={handleAddChecklistItem}
+              >
+                <Plus size={16} color={Colors.sageDark} />
+                <Text style={styles.addItemBtnText}>Tambah</Text>
               </TouchableOpacity>
             </View>
-          ))}
-        </View>
 
-        {/* Tombol Simpan & Batal */}
-        <TouchableOpacity
-        style={styles.saveBtn}
-        onPress={handleSave}
-        activeOpacity={0.85}
-        >
-        <Check size={18} color="#FFFFFF" />
-        <Text style={styles.saveBtnText}>Simpan Rutinitas</Text>
-        </TouchableOpacity>
+            {items.map((item, idx) => (
+              <View key={item.id} style={styles.addedRow}>
+                <Text style={styles.addedNumber}>{idx + 1}.</Text>
+                <Text style={styles.addedText}>{item.text}</Text>
+                <TouchableOpacity
+                  onPress={() => handleRemoveChecklistItem(item.id)}
+                >
+                  <Trash2 size={17} color={Colors.danger} />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
 
+          {/* Tombol Simpan & Batal */}
+          <TouchableOpacity
+            style={styles.saveBtn}
+            onPress={handleSave}
+            activeOpacity={0.85}
+          >
+            <Check size={18} color="#FFFFFF" />
+            <Text style={styles.saveBtnText}>Simpan Rutinitas</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.cancelBtn}
-          onPress={() => router.back()}
-        >
-          <Text style={styles.cancelBtnText}>Batal</Text>
-        </TouchableOpacity>
-      </ScrollView>
+          <TouchableOpacity
+            style={styles.cancelBtn}
+            onPress={handleGoBack}
+          >
+            <Text style={styles.cancelBtnText}>Batal</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
-    );
+  );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   safeArea: {
-  flex: 1,
-  backgroundColor: Colors.background,
-},
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
   topBar: {
     backgroundColor: Colors.sagePrimary,
     paddingHorizontal: 16,
@@ -266,7 +281,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-    paddingBottom: 40,
+    paddingBottom: 60,
   },
   card: {
     backgroundColor: Colors.card,
@@ -397,21 +412,21 @@ const styles = StyleSheet.create({
     color: Colors.textDark,
   },
   saveBtn: {
-  backgroundColor: Colors.sagePrimary,
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 8,
-  paddingVertical: 15,
-  borderRadius: 14,
-  marginTop: 8,
-  marginBottom: 24,
-  elevation: 2,
+    backgroundColor: Colors.sagePrimary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 15,
+    borderRadius: 14,
+    marginTop: 8,
+    marginBottom: 24,
+    elevation: 2,
   },
   saveBtnText: {
-  fontSize: 15,
-  fontWeight: '700',
-  color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   cancelBtn: {
     backgroundColor: Colors.card,
@@ -426,7 +441,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-    timeInputWrap: {
+  timeInputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -442,5 +457,5 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 14,
     color: Colors.textDark,
-  }
+  },
 });

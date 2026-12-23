@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.marcela.morningprep",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#FBF9F5",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
