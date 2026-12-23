@@ -124,12 +124,12 @@ export default function HomeScreen() {
     return (
       <View style={[styles.card, isGroupDone && styles.cardDone]}>
         <View style={styles.cardHeader}>
-          <View style={styles.timeBadge}>
-            <Clock size={13} color={Colors.goldAccent} />
-            <Text style={styles.timeText}>{group.timeRange}</Text>
-          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={styles.timeBadge}>
+              <Clock size={13} color={Colors.goldAccent} />
+              <Text style={styles.timeText}>{group.timeRange}</Text>
+            </View>
 
-          <View style={styles.cardActions}>
             <View
               style={[
                 styles.priorityBadge,
@@ -149,19 +149,22 @@ export default function HomeScreen() {
                 {group.priority}
               </Text>
             </View>
+          </View>
 
+          {/* Kanan: Khusus Tombol Aksi */}
+          <View style={styles.cardActions}>
             <TouchableOpacity
+              style={styles.editBtn}
               onPress={() => router.push(`/edit/${group.id}`)}
-              style={styles.iconBtn}
             >
-              <Pencil size={16} color={Colors.sageDark} />
+              <Text style={styles.editBtnText}>Edit</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
+              style={styles.deleteBtn}
               onPress={() => setDeleteTarget(group)}
-              style={styles.iconBtn}
             >
-              <Trash2 size={16} color={Colors.danger} />
+              <Text style={styles.deleteBtnText}>Hapus</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -714,5 +717,28 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
   },
+    editBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: Colors.sageLight,
+  },
+  editBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.sageDark,
+  },
+  deleteBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#FDECEC',
+  },
+  deleteBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.danger,
+  },
+
 
 });

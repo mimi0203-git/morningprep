@@ -227,7 +227,7 @@ export default function AddRoutineScreen() {
                 <TouchableOpacity
                   onPress={() => handleRemoveChecklistItem(item.id)}
                 >
-                  <Trash2 size={17} color={Colors.danger} />
+                  <Text style={styles.deleteText}>Hapus</Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -457,5 +457,16 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 14,
     color: Colors.textDark,
+  },
+  deleteTextBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: '#FDECEC',
+  },
+  deleteText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.danger,
   },
 });
